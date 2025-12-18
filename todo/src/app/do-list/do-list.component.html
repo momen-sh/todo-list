@@ -1,0 +1,73 @@
+﻿<div class="do-list-wrapper">
+    <div class="do-list-header">
+        <div class="header-content">
+            <h1 class="page-title">My Tasks</h1>
+            <p class="task-count">Total Tasks: <span class="count-badge">{{ doListService.doList.length }}</span></p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary btn-add" (click)="doListService.openPopUp()">Add New Task</button>
+            <button class="btn btn-secondary btn-back" (click)="goBack()">Go Back</button>
+        </div>
+    </div>
+
+    <div class="tasks-container">
+        <div *ngIf="doListService.doList.length === 0" class="empty-state">
+            <p>No tasks yet. Create one to get started!</p>
+        </div>
+
+        <table *ngIf="doListService.doList.length > 0" class="tasks-table">
+            <thead>
+                <tr>
+                    <th class="col-number">#</th>
+                    <th class="col-task">Task</th>
+                    <th class="col-date">Due Date & Time</th>
+                    <th class="col-actions">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of doListService.doList; let i = index" class="task-row" [class.late]="isLate(item.date)">
+                    <td class="col-number">{{ i + 1 }}</td>
+                    <td class="col-task">{{ item.text }}</td>
+                    <td class="col-date">
+                        <div class="due-date">
+                            <span>{{ item.date | date:'medium' }}</span>
+                            <span *ngIf="isLate(item.date)" class="late-badge">Late</span>
+                        </div>
+                    </td>
+                    <td class="col-actions">
+                        <button class="btn-icon delete btn-danger" title="Delete task" (click)="doListService.doList.splice(i, 1)">Delete</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Task Modal -->
+<div class="popup-overlay" *ngIf="doListService.showPopUp" (click)="doListService.closePopUp()">
+    <div class="popup-window" (click)="$event.stopPropagation()">
+        <div class="popup-header">
+            <h3>Add New Task</h3>
+            <button class="close-btn" (click)="doListService.closePopUp()" aria-label="Close">✕</button>
+        </div>
+
+        <div class="popup-content">
+            <div class="form-group">
+                <label for="taskInput">Task Description *</label>
+                <input type="text" class="form-control" id="taskInput" [(ngModel)]="doListService.newItem" placeholder="Enter your task description" autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="dateInput">Due Date & Time</label>
+                <input type="datetime-local" class="form-control" id="dateInput"
+                    [ngModel]="doListService.newItemDate | date:'yyyy-MM-ddTHH:mm'" 
+                    (ngModelChange)="onDateChange($event)">
+            </div>
+        </div>
+
+        <div class="popup-footer">
+            <button class="btn btn-success" (click)="doListService.addDoList()" [disabled]="!doListService.newItem.trim()">✓ Add Task</button>
+            <button class="btn btn-secondary" (click)="doListService.closePopUp()">✕ Cancel</button>
+        </div>
+    </div>
+</div>
